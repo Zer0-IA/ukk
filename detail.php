@@ -1,14 +1,11 @@
 <?php
-// Memulai session.
 session_start();
 
-// Memeriksa ID siswa.
 if (!isset($_GET['id'])) {
     header('Location: index.php');
     exit;
 }
 
-// Mencari data siswa.
 $id = (int)$_GET['id'];
 $siswa = null;
 
@@ -19,20 +16,16 @@ foreach ($_SESSION['siswa'] ?? [] as $s) {
     }
 }
 
-// Kembali jika data tidak ditemukan.
 if (!$siswa) {
     header('Location: index.php');
     exit;
 }
 
-// Menghitung total dan rata-rata.
 $total = $siswa['matematika'] + $siswa['bahasa'] + $siswa['ipa'];
 $rata = $total / 3;
 
-// Menentukan kelulusan.
 $status = $rata >= 70 ? 'Lulus' : 'Tidak Lulus';
 
-// Mengamankan output.
 function aman($v) {
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 }
@@ -48,13 +41,10 @@ function aman($v) {
 </head>
 <body class="halaman-detail">
 
-    <!-- Judul detail -->
     <h3>Detail Nilai Siswa</h3>
 
-    <!-- Identitas siswa -->
     <p>Nama Siswa: <b><?= aman($siswa['nama']) ?></b></p>
 
-    <!-- Tabel detail nilai -->
     <div class="table-container">
         <table>
             <thead>
@@ -84,7 +74,6 @@ function aman($v) {
         </table>
     </div>
 
-    <!-- Tombol kembali -->
     <a href="index.php" class="kembali">Kembali</a>
 
 </body>
