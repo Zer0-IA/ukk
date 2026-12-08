@@ -1,30 +1,24 @@
 <?php
-// Memulai session.
 session_start();
 
-// Membuat data awal siswa (kosong).
 if (!isset($_SESSION['siswa'])) {
     $_SESSION['siswa'] = [];
 }
 
-// Memproses form tambah siswa.
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $nama = trim($_POST['nama'] ?? '');
     $m = $_POST['matematika'] ?? '';
     $b = $_POST['bahasa'] ?? '';
     $i = $_POST['ipa'] ?? '';
 
-    // Memvalidasi data.
     if ($nama != '' && $m !== '' && $b !== '' && $i !== '' &&
         is_numeric($m) && is_numeric($b) && is_numeric($i) &&
         $m >= 0 && $m <= 100 && $b >= 0 && $b <= 100 &&
         $i >= 0 && $i <= 100) {
 
-        // Membuat ID baru.
         $id = empty($_SESSION['siswa']) ? 1 :
               max(array_column($_SESSION['siswa'], 'id')) + 1;
 
-        // Menyimpan data siswa.
         $_SESSION['siswa'][] = [
             'id'=>$id, 'nama'=>$nama,
             'matematika'=>(int)$m, 'bahasa'=>(int)$b, 'ipa'=>(int)$i
@@ -34,23 +28,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $_SESSION['pesan'] = 'Data tidak valid! Periksa kembali input.';
     }
 
-    // Kembali ke halaman utama.
     header('Location: index.php');
     exit;
 }
 
-// Mengambil data siswa.
 $data = $_SESSION['siswa'];
 
-// Menghitung rata-rata seluruh siswa.
 $rata = array_map(fn($s) =>
     ($s['matematika'] + $s['bahasa'] + $s['ipa']) / 3, $data);
 
-// Menghitung nilai tertinggi dan terendah.
 $tertinggi = count($rata) ? max($rata) : 0;
 $terendah = count($rata) ? min($rata) : 0;
 
-// Fungsi keamanan output.
 function aman($v) {
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 }
@@ -66,7 +55,6 @@ function aman($v) {
 </head>
 <body>
 
-    <!-- Header aplikasi -->
     <div class="header">
         <img src="img/logo.png" alt="Logo Sekolah" class="logo">
         <h3>Aplikasi Pengolahan Nilai Ujian</h3>
@@ -78,7 +66,6 @@ function aman($v) {
     <div class="garis-tipis"></div>
     </div>
 
-    <!-- Form input siswa -->
     <div class="form-container">
         <form method="POST">
             <label>Nama Siswa</label>
@@ -96,20 +83,17 @@ function aman($v) {
             <button type="submit">Tambah Data</button>
         </form>
 
-        <!-- Pesan proses data -->
         <?php if (isset($_SESSION['pesan'])): ?>
             <p class="pesan"><?= aman($_SESSION['pesan']) ?></p>
             <?php unset($_SESSION['pesan']); ?>
         <?php endif; ?>
     </div>
 
-    <!-- Statistik nilai -->
     <div class="statistik">
         <p>Nilai Tertinggi: <b><?= number_format($tertinggi,2) ?></b></p>
         <p>Nilai Terendah: <b><?= number_format($terendah,2) ?></b></p>
     </div>
 
-    <!-- Tabel daftar siswa -->
     <h3>Daftar Nilai Siswa</h3>
     <div class="table-container">
         <table>
